@@ -35,7 +35,9 @@ app.use((req, res, next) => {
 });
 
 // ----- MONGO -----
-const client = new MongoClient("mongodb://localhost:27017");
+const mongoUrl = process.env.MONGO_URL || "mongodb://localhost:27017/discord_app";
+const client = new MongoClient(mongoUrl);
+
 let users, messages;
 
 client.connect().then(() => {
@@ -173,16 +175,13 @@ io.on("connection", socket => {
 // ---------- START ----------
 const PORT = 3000;
 
+const HOST_IP = process.env.HOST_IP;
+
 server.listen(PORT, () => {
   console.log("Servidor corriendo en:");
   console.log(` http://localhost:${PORT}`);
 
-  const interfaces = os.networkInterfaces();
-  for (const name of Object.keys(interfaces)) {
-    for (const iface of interfaces[name]) {
-      if (iface.family === "IPv4" && !iface.internal) {
-        console.log(` http://${iface.address}:${PORT}`);
-      }
-    }
+  if (HOST_IP) {
+    console.log(` http://${HOST_IP}:${PORT}`);
   }
 });
